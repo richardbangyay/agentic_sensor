@@ -220,3 +220,23 @@ def test_what_is_sent_to_wazuh():
     assert [c[:3] for c in calls[1:]] == [
         ("POST", "/agents", {}), ("PUT", "/agents/004/group/windows-poc", {"force_single_group": "true"}),
         ("DELETE", "/agents", {"agents_list": "004", "status": "all", "older_than": "0s", "purge": "true"})]
+
+
+def test_a_new_computer_that_wazuh_has_not_saved_yet_still_gets_its_settings(monkeypatch):
+    answers = [1701, 1701, 0, 4000]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/authenticate"):
+            return httpx.Response(200, json={"data": {"token": "t"}})
+        code = answers.pop(0)
+        failed = [{"error": {"code": code, "message": "no"}, "id": ["004"]}] if code else []
+        return httpx.Response(200, json={"data": {"failed_items": failed}, "error": 1 if code else 0})
+
+    monkeypatch.setattr("aegis_sensor.wazuh.time.sleep", lambda seconds: None)
+    w = WazuhClient(Settings(admins={"alice": "pw"}))
+    w.api = httpx.Client(base_url="https://wazuh", transport=httpx.MockTransport(handler))
+    w.set_agent_group("004", "windows-poc")
+    assert answers == [4000]
+    with pytest.raises(WazuhAPIError):   # any other error is not tried again
+        w.set_agent_group("004", "windows-poc")
+    assert answers == []
