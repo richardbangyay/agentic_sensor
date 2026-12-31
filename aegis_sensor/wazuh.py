@@ -70,7 +70,17 @@ class WazuhClient:
         return data["id"], data["key"]
 
     def set_agent_group(self, agent_id: str, group: str) -> None:
-        self._api("PUT", f"/agents/{agent_id}/group/{group}", params={"force_single_group": "true"})
+        # Wazuh saves a new computer in its database a moment after it returns the key. Until then this call can answer
+        # "Agent does not exist" (error 1701), so try again for up to 10 seconds.
+        deadline = time.monotonic() + 10
+        while True:
+            try:
+                self._api("PUT", f"/agents/{agent_id}/group/{group}", params={"force_single_group": "true"})
+                return
+            except WazuhAPIError as e:
+                if '"code": 1701' not in str(e) or time.monotonic() > deadline:
+                    raise
+                time.sleep(0.25)
 
     def remove_agent(self, agent_id: str) -> None:
         self._api("DELETE", "/agents", params={"agents_list": agent_id, "status": "all", "older_than": "0s",
