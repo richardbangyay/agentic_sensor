@@ -24,15 +24,20 @@ AEGIS_DEMO=1 AEGIS_SENSOR_ADMINS=admin:pick-a-password aegis-sensor   # http://1
 
 ## Set it up with a Wazuh server
 
+**On an Azure lab made with agentic_soc**, one command there does all of this: `deploy/azure/deploy-lab.sh --lab laptop laptop open`.
+Otherwise:
+
 On the server that runs Wazuh 4.14 in Docker, in this folder:
 
 1. Load the monitoring settings for laptops. Without this group, no laptop can be added:
    `AEGIS_WAZUH_STACK=/path/to/wazuh-docker/single-node ./deploy/wazuh/windows-group.sh load`
-2. `cp .env.example .env`, then set `AEGIS_SENSOR_ADMINS` and `WAZUH_API_PASSWORD` in it. `WAZUH_VERIFY_TLS` has to be the
-   path of Wazuh's root CA file when Wazuh uses its own certificate.
+2. `cp .env.example .env`, then set `AEGIS_SENSOR_ADMINS` and `WAZUH_API_PASSWORD` in it. Wazuh's API makes its
+   own certificate, valid only for the name `localhost`. Save a copy and put its path in `WAZUH_VERIFY_TLS`:
+   `docker compose -f /path/to/wazuh-docker/single-node/docker-compose.yml exec -T wazuh.manager cat /var/ossec/api/configuration/ssl/server.crt > wazuh-api.crt`
 3. Start it with `aegis-sensor`. To use Docker instead:
-   `docker build -t aegis-sensor . && docker run -d --env-file .env -p 127.0.0.1:8090:8090 -v aegis-sensor:/data aegis-sensor`.
-   In a container `localhost` is the container itself, so `WAZUH_API_URL` needs the server's own address.
+   `docker build -t aegis-sensor . && docker run -d --restart unless-stopped --env-file .env --network single-node_default -p 127.0.0.1:8090:8090 -v aegis-sensor:/data aegis-sensor`.
+   For that, set `WAZUH_API_URL=https://wazuh.manager:55000` and `WAZUH_VERIFY_TLS=false`, and take `AEGIS_SENSOR_DB` out of
+   `.env`: the container joins Wazuh's private network on the same server, where the certificate's name doesn't match.
 4. Put a web server with a certificate in front of it, such as Caddy. It must pass on `Host` and set `X-Forwarded-Proto`,
    as Caddy does by default. The installer refuses a plain `http` address.
 5. Let laptops reach that https address and port 1514 (sensor reports). Port 1515 (joining with a password) can stay closed.
