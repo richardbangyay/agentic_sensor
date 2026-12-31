@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Audit</h1>
+<p class="muted">Who made each code, and which computer used it.</p>
+<table><tr><th>Time (UTC)</th><th>Who</th><th>What</th><th>Details</th></tr>
+{% for r in rows %}<tr><td>{{ r.ts }}</td><td>{{ r.actor }}</td><td>{{ r.event }}</td><td>{{ r.details }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">Nothing yet.</td></tr>{% endfor %}</table>
+{% endblock %}

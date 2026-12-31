@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Add a device · {{ product }}{% endblock %}{% block body %}<h1>Add a device</h1>
+<div class="card" style="max-width:720px">
+<p style="margin-top:0"><b>On the Windows laptop</b>, open this address in a browser:</p>
+<pre style="font-size:18px" id="link">{{ link }}</pre>
+<p>The page there takes you through the rest. The code works once, for {{ minutes }} minutes, and only adds a computer. Don't share it with anyone else.</p>
+<p id="state" role="status" style="font-weight:600">Waiting for the laptop…</p>
+<p class="muted" style="margin-bottom:0">You can leave this page, or be signed out, and the code still works. It isn't shown again.</p>
+</div>
+<p><a href="/devices">Back to Devices</a></p>
+{% set status_url = "/add/" + code + "/status" %}{% include "_add_status.html" %}
+{% endblock %}

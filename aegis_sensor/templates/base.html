@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ product }}{% endblock %}</title>
+{% if product == "AegisIQ" %}<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20200%20220%22%3E%3Cpath%20d%3D%22M86%2020%20L30%2044%20L30%20108%20C30%20156%2064%20186%20100%20206%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22miter%22%20stroke-linecap%3D%22butt%22/%3E%3Cpath%20d%3D%22M114%2020%20L170%2044%20L170%20108%20C170%20156%20136%20186%20100%20206%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2212%22%20stroke-linejoin%3D%22miter%22%20stroke-linecap%3D%22butt%22/%3E%3Cpath%20d%3D%22M100%20192%20L100%2066%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M100%20170%20L72%20142%20L72%2096%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M100%20170%20L128%20142%20L128%2096%22%20fill%3D%22none%22%20stroke%3D%22%238fc1ff%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2272%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%238fc1ff%22/%3E%3Ccircle%20cx%3D%22128%22%20cy%3D%2290%22%20r%3D%229%22%20fill%3D%22%238fc1ff%22/%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2256%22%20r%3D%2214%22%20fill%3D%22%23D4862E%22/%3E%3C/svg%3E">{% endif %}
+<style>
+:root{--bg:#0f1419;--panel:#171e26;--line:#26313d;--text:#e6edf3;--muted:#8b98a5;--accent:#4aa3ff;--crit:#ff5c5c;--high:#ff9f43;--med:#f6d55c;--low:#6fcf97}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+nav{display:flex;gap:18px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+nav a{color:var(--text);text-decoration:none}nav a:hover{color:var(--accent)}nav .brand{display:inline-flex;align-items:center;gap:8px;margin-right:12px;color:var(--text)}nav .brand:hover{color:var(--text)}
+nav .brand .mark{width:26px;height:28px}nav .brand .word{font-weight:300;letter-spacing:.28em;margin-right:-.1em}nav .brand .iq{font-weight:700;color:#D4862E;letter-spacing:.04em}
+nav .right{margin-left:auto;display:inline-flex;align-items:center;gap:12px;color:var(--muted)}
+nav .who{color:var(--text)}nav .signout{background:#D4862E;color:#1a1004;border:0;border-radius:6px;padding:7px 16px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 0 0 1px rgba(212,134,46,.35)}nav .signout:hover{background:#e89a40}.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--line)}
+main{padding:20px;max-width:1300px;margin:auto}
+h1{font-size:20px;margin:0 0 14px}h2{font-size:16px;margin:22px 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--panel)}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}a{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+pre{white-space:pre-wrap;word-break:break-word;background:#0b0f13;border:1px solid var(--line);padding:10px;border-radius:6px;font-size:12px;max-height:420px;overflow:auto}
+form.inline{display:inline}input,textarea,select{background:#0b0f13;color:var(--text);border:1px solid var(--line);border-radius:5px;padding:6px}
+textarea{width:100%}button{background:var(--accent);color:#04121f;border:0;border-radius:5px;padding:6px 12px;font-weight:600;cursor:pointer}
+button.danger{background:var(--crit)}button.secondary{background:var(--line);color:var(--text)}.muted{color:var(--muted)}
+.casetop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.on{color:var(--low)}.off{color:var(--crit)}
+</style></head><body>
+<nav>{% include "_logo.html" %}
+<a href="/devices">Devices</a><a href="/audit">Audit</a>
+<span class="right"><span class="who">&#128100; {{ user }}</span><form class="inline" method="post" action="/signout"><button class="signout" type="submit">Sign out</button></form></span></nav>
+<main>{% if demo %}<p class="card" style="border-color:var(--med)">Demo mode: no Wazuh server is connected, so devices only exist until this service stops.</p>{% endif %}{% block body %}{% endblock %}</main></body></html>

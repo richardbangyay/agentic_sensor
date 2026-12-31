@@ -1,0 +1,60 @@
+<!-- What Sysmon records on the proof-of-concept laptop. Written for this project: programs that start, and the few
+     places attackers use to come back after a restart. It leaves out website lookups and ordinary network traffic.
+     An event type with onmatch="include" and nothing inside is switched off. -->
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>SHA256</HashAlgorithms>
+  <CheckRevocation>False</CheckRevocation>
+  <EventFiltering>
+    <!-- 1: every program that starts, with its command line, except the monitoring itself -->
+    <RuleGroup name="" groupRelation="or">
+      <ProcessCreate onmatch="exclude">
+        <ParentImage condition="is">C:\Program Files (x86)\ossec-agent\wazuh-agent.exe</ParentImage>
+        <Image condition="is">C:\Windows\System32\SearchProtocolHost.exe</Image>
+        <Image condition="is">C:\Windows\System32\SearchFilterHost.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <!-- 3: network connections, only when made by script and command tools -->
+    <RuleGroup name="" groupRelation="or">
+      <NetworkConnect onmatch="include">
+        <Image condition="image">powershell.exe</Image>
+        <Image condition="image">pwsh.exe</Image>
+        <Image condition="image">cmd.exe</Image>
+        <Image condition="image">wscript.exe</Image>
+        <Image condition="image">cscript.exe</Image>
+        <Image condition="image">mshta.exe</Image>
+        <Image condition="image">rundll32.exe</Image>
+        <Image condition="image">regsvr32.exe</Image>
+        <Image condition="image">certutil.exe</Image>
+        <Image condition="image">bitsadmin.exe</Image>
+      </NetworkConnect>
+    </RuleGroup>
+    <!-- 11: files that start with Windows, scheduled task files, and the test attack's folder -->
+    <RuleGroup name="" groupRelation="or">
+      <FileCreate onmatch="include">
+        <TargetFilename condition="contains">\Start Menu\Programs\Startup\</TargetFilename>
+        <TargetFilename condition="begin with">C:\Windows\System32\Tasks\</TargetFilename>
+        <TargetFilename condition="begin with">C:\ProgramData\AegisLab\attack-test\</TargetFilename>
+      </FileCreate>
+    </RuleGroup>
+    <!-- 12, 13, 14: registry values that start programs at sign-in -->
+    <RuleGroup name="" groupRelation="or">
+      <RegistryEvent onmatch="include">
+        <TargetObject condition="contains">\Microsoft\Windows\CurrentVersion\Run\</TargetObject>
+        <TargetObject condition="contains">\Microsoft\Windows\CurrentVersion\RunOnce\</TargetObject>
+        <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Winlogon\Shell</TargetObject>
+        <TargetObject condition="contains">\Microsoft\Windows NT\CurrentVersion\Winlogon\Userinit</TargetObject>
+      </RegistryEvent>
+    </RuleGroup>
+    <RuleGroup name="" groupRelation="or"><FileCreateTime onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ProcessTerminate onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><DriverLoad onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ImageLoad onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><CreateRemoteThread onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><RawAccessRead onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><ProcessAccess onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><FileCreateStreamHash onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><PipeEvent onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><WmiEvent onmatch="include"/></RuleGroup>
+    <RuleGroup name="" groupRelation="or"><DnsQuery onmatch="include"/></RuleGroup>
+  </EventFiltering>
+</Sysmon>

@@ -1,0 +1,18 @@
+<script nonce="{{ request.state.csp_nonce }}">
+// Asks every 5 seconds how far the computer is. The answer needs no sign-in, so waiting doesn't keep a session open.
+(function () {
+  var state = document.getElementById("state"), url = {{ status_url|tojson }};
+  var timer = setInterval(check, 5000);
+  function check() {
+    fetch(url, {credentials: "omit"}).then(function (r) {
+      if (r.status === 404) { clearInterval(timer); state.textContent = "This code is no longer valid."; return; }
+      if (!r.ok) return;
+      return r.json().then(function (j) {
+        if (j.state === "joined") state.textContent = j.device + " has joined. Waiting for its first report…";
+        if (j.state === "connected") { state.textContent = "✓ Connected: " + j.device + " is being monitored."; state.style.color = "#6fcf97"; clearInterval(timer); }
+        if (j.state === "expired") { state.textContent = "This code has expired. Get a new one from Devices, then Add a device."; clearInterval(timer); }
+      });
+    }).catch(function () {});
+  }
+})();
+</script>

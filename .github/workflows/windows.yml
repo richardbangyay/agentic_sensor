@@ -1,0 +1,43 @@
+name: windows
+# Installs, enrolls, reinstalls and removes the laptop kit on a clean GitHub Windows machine.
+on:
+  push:
+    branches: [main]
+    paths: &kit ["deploy/**", "tests/windows/**", "aegis_sensor/**", "pyproject.toml", ".github/workflows/windows.yml"]
+  pull_request:
+    paths: *kit
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  laptop-kit:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: powershell   # Windows PowerShell 5.1, the one that comes with Windows 11
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the scripts for mistakes
+        run: |
+          if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Force -Scope CurrentUser }
+          # Left out: rules about style, and about messages for the person at the keyboard.
+          $found = Invoke-ScriptAnalyzer deploy\windows-endpoint -Recurse -Severity Error, Warning `
+            -ExcludeRule PSAvoidUsingWriteHost, PSUseShouldProcessForStateChangingFunctions, PSUseSingularNouns, PSUseDeclaredVarsMoreThanAssignments
+          $found | Format-Table -AutoSize -Wrap | Out-Host
+          if ($found) { exit 1 }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: The Add a device page
+        run: pip install -q -e .
+      - name: Install, enroll, reinstall and uninstall
+        run: .\tests\windows\install-test.ps1
+      - name: Agent and installer logs
+        if: failure()
+        run: |
+          Get-Content 'C:\Program Files (x86)\ossec-agent\ossec.log' -Tail 60 -ErrorAction SilentlyContinue
+          Get-Content "$env:ProgramData\AegisLab\wazuh-install.log" -Tail 40 -ErrorAction SilentlyContinue
+          Get-Content "$env:RUNNER_TEMP\laptop-kit\requests.log" -ErrorAction SilentlyContinue
+          exit 0

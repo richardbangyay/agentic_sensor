@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<div class="casetop"><h1>Devices</h1><form class="inline" method="post" action="/devices/add"><button type="submit">Add a device</button></form></div>
+<p class="muted">The computers that report to this Wazuh server.</p>
+{% if problem %}<p class="card" style="border-color:var(--high)">{{ problem }}</p>{% endif %}
+<table><tr><th>Computer</th><th>Status</th><th>System</th><th>Last check-in (UTC)</th><th>Agent</th></tr>
+{% for d in devices %}<tr><td><b>{{ d.name }}</b> <span class="muted">{{ d.id }}</span></td>
+<td><span class="{{ 'on' if d.online else 'off' }}">&#9679; {{ d.status }}</span></td>
+<td>{{ d.system }}</td><td>{{ d.last_seen or '–' }}</td><td>{{ d.version or '–' }}</td></tr>
+{% else %}{% if not problem %}<tr><td colspan="5" class="muted">No computers have joined yet.</td></tr>{% endif %}{% endfor %}</table>
+{% endblock %}
